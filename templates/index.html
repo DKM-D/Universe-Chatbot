@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b16">
+  <meta name="description" content="Explore astronomy with an AI chatbot grounded in a curated universe and space knowledge base.">
+  <title>Orbit — Universe &amp; Space Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { font-family: "DM Sans", sans-serif; }
+    h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
+    .starfield {
+      background-image: radial-gradient(1px 1px at 12% 18%, rgba(194, 210, 255, .52) 50%, transparent 100%),
+        radial-gradient(1px 1px at 71% 15%, rgba(194, 210, 255, .38) 50%, transparent 100%),
+        radial-gradient(1px 1px at 47% 39%, rgba(194, 210, 255, .34) 50%, transparent 100%),
+        radial-gradient(1px 1px at 86% 74%, rgba(194, 210, 255, .45) 50%, transparent 100%),
+        radial-gradient(1px 1px at 21% 81%, rgba(194, 210, 255, .38) 50%, transparent 100%);
+      background-size: 360px 300px;
+    }
+    .scrollbar-thin { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, .25) transparent; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .25); border-radius: 99px; }
+    .message-in { animation: message-in .24s ease-out both; }
+    @keyframes message-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .typing-dot { animation: typing 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: .15s; }
+    .typing-dot:nth-child(3) { animation-delay: .3s; }
+    @keyframes typing { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+    textarea { field-sizing: content; }
+  </style>
+</head>
+<body class="min-h-screen overflow-hidden bg-[#080b16] text-slate-100 antialiased">
+  <div class="starfield pointer-events-none fixed inset-0 opacity-60"></div>
+  <div class="pointer-events-none fixed -left-48 -top-48 h-[32rem] w-[32rem] rounded-full bg-indigo-600/10 blur-[120px]"></div>
+  <div class="pointer-events-none fixed -bottom-64 -right-40 h-[38rem] w-[38rem] rounded-full bg-cyan-500/[0.07] blur-[140px]"></div>
+
+  <div class="relative mx-auto flex h-[100dvh] max-w-[1600px] flex-col px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
+    <header class="flex h-14 shrink-0 items-center justify-between px-1">
+      <a class="flex items-center gap-3" href="/" aria-label="Orbit home">
+        <span class="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-cyan-200 shadow-lg shadow-cyan-950/20">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-32 12 12)" stroke="currentColor" stroke-width="1.5"/><circle cx="19.7" cy="7.2" r="1.2" fill="currentColor"/></svg>
+        </span>
+        <span>
+          <span class="brand block text-[17px] font-extrabold tracking-tight text-white">orbit<span class="text-cyan-300">.</span></span>
+          <span class="hidden text-[10px] font-semibold uppercase tracking-[.19em] text-slate-500 sm:block">Universe &amp; space assistant</span>
+        </span>
+      </a>
+      <div class="flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.035] px-3 py-2 text-xs text-slate-400 sm:px-3.5">
+        <span id="status-dot" class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+        <span id="status-text" aria-live="polite">Connecting to knowledge base</span>
+      </div>
+    </header>
+
+    <main class="mt-4 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[250px_minmax(0,1fr)] xl:gap-5">
+      <aside class="hidden min-h-0 flex-col rounded-[26px] border border-white/[0.08] bg-[#101421]/75 p-5 shadow-2xl shadow-black/10 backdrop-blur-xl lg:flex">
+        <button id="new-chat" class="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-3 text-sm font-bold text-slate-900 transition hover:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-300/70">
+          <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          New conversation
+        </button>
+
+        <div class="mt-8">
+          <p class="mb-3 px-1 text-[10px] font-bold uppercase tracking-[.2em] text-slate-500">Your guide to the cosmos</p>
+          <div class="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+            <div class="flex items-center gap-3">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-400/10 text-indigo-200">
+                <svg viewBox="0 0 20 20" class="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M10 2.5 11.8 8l5.7 2-5.7 2-1.8 5.5L8.2 12 2.5 10l5.7-2L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              </span>
+              <div>
+                <p class="text-xs font-semibold text-slate-200">Astronomy, made clear</p>
+                <p class="mt-1 text-[11px] text-slate-500">Grounded in your knowledge guide</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-7">
+          <p class="mb-3 px-1 text-[10px] font-bold uppercase tracking-[.2em] text-slate-500">Explore a topic</p>
+          <div class="space-y-1">
+            <button class="topic-link" data-prompt="How do stars form and what happens when they die?">
+              <span class="text-amber-200/80">✦</span> Stars &amp; stellar life
+            </button>
+            <button class="topic-link" data-prompt="What is the difference between dark matter and dark energy?">
+              <span class="text-violet-200/80">◌</span> Cosmic mysteries
+            </button>
+            <button class="topic-link" data-prompt="How do astronomers find planets orbiting other stars?">
+              <span class="text-cyan-200/80">◎</span> Exoplanets
+            </button>
+            <button class="topic-link" data-prompt="What is the James Webb Space Telescope designed to observe?">
+              <span class="text-rose-200/80">⌁</span> Space missions
+            </button>
+          </div>
+        </div>
+        <style>
+          .topic-link { display:flex; width:100%; align-items:center; gap:.75rem; border-radius:.75rem; padding:.65rem .75rem; text-align:left; font-size:.75rem; color:#94a3b8; transition:background .2s,color .2s; }
+          .topic-link:hover { background:rgba(255,255,255,.045); color:#e2e8f0; }
+          .topic-link:focus-visible { outline:2px solid rgba(103,232,249,.6); outline-offset:2px; }
+        </style>
+
+        <div class="mt-auto rounded-2xl border border-cyan-300/[0.12] bg-gradient-to-br from-cyan-300/[0.07] to-indigo-400/[0.04] p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-[.16em] text-cyan-100/80">Curiosity, meet clarity</span>
+            <svg viewBox="0 0 20 20" class="h-4 w-4 text-cyan-200/60" fill="none" aria-hidden="true"><path d="m10 2 1.5 6.5L18 10l-6.5 1.5L10 18l-1.5-6.5L2 10l6.5-1.5L10 2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          </div>
+          <p class="mt-2 text-[11px] leading-relaxed text-slate-400">Ask big questions. Answers are based on a curated educational guide, with sources included.</p>
+        </div>
+      </aside>
+
+      <section class="flex min-h-0 flex-col overflow-hidden rounded-[26px] border border-white/[0.09] bg-[#0d111e]/80 shadow-2xl shadow-black/20 backdrop-blur-2xl" aria-label="Chat">
+        <div class="flex h-[68px] shrink-0 items-center justify-between border-b border-white/[0.07] px-4 sm:px-6">
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-300/20 to-indigo-400/20 text-cyan-100 ring-1 ring-white/10">
+              <svg viewBox="0 0 20 20" class="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M10 2.3c1.2 3.5 4.2 6.5 7.7 7.7-3.5 1.2-6.5 4.2-7.7 7.7C8.8 14.2 5.8 11.2 2.3 10 5.8 8.8 8.8 5.8 10 2.3Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+              <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0d111e] bg-emerald-400"></span>
+            </span>
+            <div class="min-w-0">
+              <h1 class="truncate text-sm font-bold text-white">Cosmos, at your fingertips</h1>
+              <p class="mt-0.5 text-[11px] text-slate-500">Your friendly space science companion</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="new-chat-mobile" class="rounded-lg border border-white/10 px-2.5 py-2 text-[11px] font-semibold text-slate-300 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-cyan-300/60 lg:hidden">New chat</button>
+            <div class="hidden items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.025] px-3 py-1.5 text-[10px] font-medium text-slate-400 sm:flex">
+              <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 text-cyan-200/80" fill="none" aria-hidden="true"><path d="M8 2.2 13 4v3.8c0 3-2 5-5 6-3-1-5-3-5-6V4l5-1.8Z" stroke="currentColor" stroke-width="1.2"/><path d="m5.7 7.8 1.5 1.5 3.2-3.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Knowledge-grounded answers
+            </div>
+          </div>
+        </div>
+
+        <div id="messages" class="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8" aria-live="polite">
+          <div id="welcome" class="mx-auto flex min-h-full max-w-3xl flex-col justify-center">
+            <div class="mb-7 text-center">
+              <div class="mx-auto mb-5 flex h-[66px] w-[66px] items-center justify-center rounded-[22px] border border-white/10 bg-gradient-to-br from-cyan-300/[0.13] via-indigo-300/[0.1] to-violet-400/[0.12] shadow-xl shadow-indigo-950/30">
+                <svg viewBox="0 0 36 36" class="h-9 w-9 text-cyan-100" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="5" stroke="currentColor" stroke-width="1.5"/><ellipse cx="18" cy="18" rx="15" ry="7.5" transform="rotate(-32 18 18)" stroke="currentColor" stroke-width="1.2"/><circle cx="30.8" cy="9.1" r="2" fill="#a5f3fc"/><path d="m9 5 .7 2.3L12 8l-2.3.7L9 11l-.7-2.3L6 8l2.3-.7L9 5Z" fill="currentColor" opacity=".65"/></svg>
+              </div>
+              <p class="mb-3 text-[10px] font-bold uppercase tracking-[.24em] text-cyan-200/75">A universe of questions</p>
+              <h2 class="text-3xl font-extrabold tracking-[-.04em] text-white sm:text-[38px]">Wonder about <span class="bg-gradient-to-r from-cyan-200 via-blue-200 to-violet-200 bg-clip-text text-transparent">the universe?</span></h2>
+              <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-400">From distant galaxies to the worlds next door, let's make space a little more understandable.</p>
+            </div>
+            <div class="grid gap-2.5 sm:grid-cols-2">
+              <button class="suggestion-card" data-prompt="Why does the Moon have phases?">
+                <span class="suggestion-icon text-indigo-200">◐</span><span><strong>Moon phases</strong><small>Why does the Moon change shape?</small></span><span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" data-prompt="What happens inside a black hole?">
+                <span class="suggestion-icon text-violet-200">◉</span><span><strong>Black holes</strong><small>Explore the universe's extremes</small></span><span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" data-prompt="Could there be life on planets around other stars?">
+                <span class="suggestion-icon text-emerald-200">✧</span><span><strong>Life beyond Earth</strong><small>What makes a world habitable?</small></span><span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" data-prompt="How big is the observable universe?">
+                <span class="suggestion-icon text-amber-100">✳</span><span><strong>The observable universe</strong><small>How far can we see?</small></span><span class="suggestion-arrow">↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="shrink-0 border-t border-white/[0.06] bg-[#0a0e19]/65 px-4 pb-4 pt-3 sm:px-8 sm:pb-5">
+          <form id="chat-form" class="mx-auto max-w-3xl">
+            <div id="form-error" class="mb-2 hidden rounded-lg border border-rose-300/15 bg-rose-400/[0.07] px-3 py-2 text-xs text-rose-200" role="alert"></div>
+            <div class="group flex items-end gap-2 rounded-2xl border border-white/[0.1] bg-[#131827]/90 p-2 shadow-lg shadow-black/10 transition focus-within:border-cyan-200/30 focus-within:ring-4 focus-within:ring-cyan-300/[0.04]">
+              <label class="sr-only" for="message-input">Ask a question about space</label>
+              <textarea id="message-input" rows="1" maxlength="4000" placeholder="Ask anything about the universe..." class="scrollbar-thin max-h-32 min-h-[42px] flex-1 resize-none bg-transparent px-3 py-3 text-sm leading-relaxed text-slate-100 outline-none placeholder:text-slate-500" required></textarea>
+              <button id="send-button" type="submit" class="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-300 to-blue-400 text-slate-950 shadow-md shadow-cyan-950/30 transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-cyan-100/70 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Send message">
+                <svg viewBox="0 0 20 20" class="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M17 3 9 11M17 3l-5 14-3-6-6-3 14-5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="mt-2 flex items-center justify-between px-1 text-[10px] text-slate-600">
+              <span>Enter to send <span class="px-1 text-slate-700">·</span> Shift + Enter for a new line</span>
+              <span>Answers may be approximate</span>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+    <style>
+      .suggestion-card { display:flex; min-width:0; align-items:center; gap:.8rem; border:1px solid rgba(255,255,255,.075); border-radius:1rem; background:rgba(255,255,255,.025); padding:.85rem 1rem; text-align:left; transition:all .2s; }
+      .suggestion-card:hover { border-color:rgba(165,243,252,.2); background:rgba(255,255,255,.05); transform:translateY(-1px); }
+      .suggestion-card:focus-visible { outline:2px solid rgba(103,232,249,.6); outline-offset:2px; }
+      .suggestion-card strong { display:block; font-size:.75rem; font-weight:600; color:#e2e8f0; }
+      .suggestion-card small { display:block; margin-top:.22rem; font-size:.66rem; color:#64748b; }
+      .suggestion-icon { display:flex; height:2.1rem; width:2.1rem; flex-shrink:0; align-items:center; justify-content:center; border-radius:.7rem; background:rgba(255,255,255,.055); font-size:1.1rem; }
+      .suggestion-arrow { margin-left:auto; color:#475569; font-size:.8rem; transition:color .2s; }
+      .suggestion-card:hover .suggestion-arrow { color:#a5f3fc; }
+      .message-row { display:flex; align-items:flex-start; gap:.75rem; margin:0 auto 1.5rem; max-width:52rem; }
+      .message-row.user { justify-content:flex-end; }
+      .message-avatar { display:flex; height:2rem; width:2rem; flex:0 0 2rem; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.09); border-radius:.7rem; background:linear-gradient(135deg,rgba(103,232,249,.14),rgba(129,140,248,.13)); color:#a5f3fc; font-size:.8rem; font-weight:700; }
+      .message-row.user .message-avatar { order:2; border-color:rgba(255,255,255,.07); background:rgba(255,255,255,.07); color:#cbd5e1; font-size:.65rem; }
+      .message-content { display:flex; min-width:0; max-width:min(82%,44rem); flex-direction:column; align-items:flex-start; }
+      .message-row.user .message-content { align-items:flex-end; }
+      .message-meta { display:flex; align-items:center; gap:.55rem; margin:0 0 .4rem .1rem; color:#64748b; font-size:.65rem; }
+      .message-meta span { color:#cbd5e1; font-size:.7rem; font-weight:600; }
+      .message-row.user .message-meta { margin-right:.1rem; }
+      .message-bubble { border:1px solid rgba(255,255,255,.075); border-radius:0 1rem 1rem 1rem; background:rgba(255,255,255,.04); padding:.8rem 1rem; color:#dbe4f0; font-size:.875rem; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+      .message-row.user .message-bubble { border-color:rgba(103,232,249,.1); border-radius:1rem 0 1rem 1rem; background:linear-gradient(135deg,rgba(34,211,238,.13),rgba(99,102,241,.13)); color:#f1f5f9; }
+      .message-error .message-bubble { border-color:rgba(251,113,133,.18); background:rgba(251,113,133,.07); color:#fecdd3; }
+      .source-list { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin-top:.65rem; }
+      .source-heading { margin-right:.15rem; color:#64748b; font-size:.57rem; font-weight:700; letter-spacing:.12em; }
+      .source-badge { max-width:100%; overflow-wrap:anywhere; border:1px solid rgba(103,232,249,.12); border-radius:999px; background:rgba(103,232,249,.045); padding:.28rem .55rem; color:#8fa9ba; font-size:.62rem; }
+      .typing-indicator { display:flex; height:2.5rem; align-items:center; gap:.3rem; border:1px solid rgba(255,255,255,.07); border-radius:0 1rem 1rem 1rem; background:rgba(255,255,255,.04); padding:0 .9rem; }
+      .typing-indicator span { height:.35rem; width:.35rem; border-radius:999px; background:#a5f3fc; animation:typing 1.2s infinite ease-in-out; }
+      .typing-indicator span:nth-child(2) { animation-delay:.15s; }
+      .typing-indicator span:nth-child(3) { animation-delay:.3s; }
+      @media (max-width: 640px) { .message-content { max-width:86%; } .message-bubble { font-size:.82rem; } }
+      @media (max-height: 760px) and (min-width: 1024px) { #welcome > div:first-child { margin-bottom:1.25rem; } #welcome > div:first-child > div:first-child { margin-bottom:1rem; height:3.5rem; width:3.5rem; } }
+    </style>
+  </div>
+  <script src="{{ url_for('static', filename='chat.js') }}" defer></script>
+</body>
+</html>
